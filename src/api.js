@@ -14,6 +14,17 @@ export const previewOiStrategy = (payload) => api.post('/api/oi-strategies/previ
 export const placeOiStrategy = (payload) => api.post('/api/oi-strategies/place', payload);
 export const fetchGlobalIndices = () => api.get('/api/market/global-indices');
 export const fetchMarketEvents = (days = 30, newsLimit = 12) => api.get('/api/market-events', { params: { days, news_limit: newsLimit } });
+
+// Natenberg volatility strategies (preview-first, guarded execution)
+const VOL_EXEC_TIMEOUT = 120000;
+export const fetchVolCatalog = () => api.get('/api/vol-strategies/catalog');
+export const fetchVolMarket = (symbol = 'NIFTY') => api.get('/api/vol-strategies/market', { params: { symbol }, timeout: 60000 });
+export const previewVolStrategy = (payload) => api.post('/api/vol-strategies/preview', payload, { timeout: 60000 });
+export const placeVolStrategy = (payload) => api.post('/api/vol-strategies/place', payload, { timeout: VOL_EXEC_TIMEOUT });
+export const fetchVolExecutions = () => api.get('/api/vol-strategies/executions');
+export const previewGammaHedge = (executionId) => api.post('/api/vol-strategies/gamma/hedge-preview', { execution_id: executionId }, { timeout: 60000 });
+export const placeGammaHedge = (payload) => api.post('/api/vol-strategies/gamma/hedge-place', payload, { timeout: VOL_EXEC_TIMEOUT });
+export const fetchVolConcepts = () => api.get('/api/vol-concepts', { timeout: 120000 });
 export const fetchActiveTrades = () => api.get('/api/trades/active');
 export const fetchTodayTrades = () => api.get('/api/trades/today');
 export const fetchPerformance = () => api.get('/api/performance');

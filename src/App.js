@@ -11,6 +11,7 @@ import {
 } from './api';
 import MarketOverview from './components/MarketOverview';
 import MarketEventsPanel from './components/MarketEventsPanel';
+import VolChecklistPanel from './components/VolChecklistPanel';
 import ATMStrategyPage from './components/ATMStrategyPage';
 import PositionsPage from './components/PositionsPage';
 import HistoryPage from './components/HistoryPage';
@@ -23,6 +24,7 @@ import CondorSetupPanel from './components/CondorSetupPanel';
 import LevelZonesPanel from './components/LevelZonesPanel';
 import ExpiryLevelsPanel from './components/ExpiryLevelsPanel';
 import PaperTradesPanel from './components/PaperTradesPanel';
+import VolStrategiesPage from './components/vol_strategies/VolStrategiesPage';
 
 const REFRESH_INTERVAL = 12000;
 
@@ -31,6 +33,9 @@ function CockpitPage({ allSnapshots, globalIndices }) {
     <section className="section" style={{ marginTop: 4 }}>
       <h2 className="section-title">Market</h2>
       <MarketOverview allSnapshots={allSnapshots} globalIndices={globalIndices} />
+
+      <h2 className="section-title" style={{ marginTop: 16 }}>Volatility Checklist</h2>
+      <VolChecklistPanel />
 
       <h2 className="section-title" style={{ marginTop: 16 }}>Events &amp; News</h2>
       <MarketEventsPanel />
@@ -220,6 +225,9 @@ function App() {
             <NavLink to="/atm" className={({ isActive }) => `tab-btn ${isActive ? 'active' : ''}`}>
               ATM Straddle
             </NavLink>
+            <NavLink to="/vol-strategies" className={({ isActive }) => `tab-btn ${isActive ? 'active' : ''}`}>
+              Vol Strategies
+            </NavLink>
             <NavLink to="/settings/accounts" className={({ isActive }) => `tab-btn ${isActive || location.pathname.startsWith('/settings') ? 'active' : ''}`}>
               Settings
             </NavLink>
@@ -280,6 +288,7 @@ function App() {
         <Route path="/positions" element={<PositionsPage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/atm" element={<ATMStrategyPage />} />
+        <Route path="/vol-strategies" element={<VolStrategiesPage />} />
         <Route path="/settings/*" element={<SettingsPage brokerStatus={brokerStatus} />} />
         <Route path="*" element={<Navigate to="/cockpit" replace />} />
       </Routes>
