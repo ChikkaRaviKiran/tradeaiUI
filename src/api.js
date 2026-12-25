@@ -13,6 +13,7 @@ export const fetchOiStrategyMarket = (symbol = 'NIFTY') => api.get('/api/oi-stra
 export const previewOiStrategy = (payload) => api.post('/api/oi-strategies/preview', payload);
 export const placeOiStrategy = (payload) => api.post('/api/oi-strategies/place', payload);
 export const fetchGlobalIndices = () => api.get('/api/market/global-indices');
+export const fetchMarketEvents = (days = 30, newsLimit = 12) => api.get('/api/market-events', { params: { days, news_limit: newsLimit } });
 export const fetchActiveTrades = () => api.get('/api/trades/active');
 export const fetchTodayTrades = () => api.get('/api/trades/today');
 export const fetchPerformance = () => api.get('/api/performance');

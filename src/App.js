@@ -4,19 +4,16 @@ import {
   fetchAllSnapshots,
   fetchGlobalIndices,
   fetchSystemStatus,
-  fetchIntelligence,
-  fetchAlerts,
   fetchBrokerStatus,
   startSystem,
   stopSystem,
   setTradingMode,
 } from './api';
 import MarketOverview from './components/MarketOverview';
-import ScannersPanel from './components/ScannersPanel';
+import MarketEventsPanel from './components/MarketEventsPanel';
 import ATMStrategyPage from './components/ATMStrategyPage';
 import PositionsPage from './components/PositionsPage';
 import HistoryPage from './components/HistoryPage';
-import AlertsPanel from './components/AlertsPanel';
 import BrokerSettings from './components/BrokerSettings';
 import StrategySettingsPanel from './components/StrategySettingsPanel';
 import ResearchStraddleSettingsPanel from './components/ResearchStraddleSettingsPanel';
@@ -26,44 +23,17 @@ import CondorSetupPanel from './components/CondorSetupPanel';
 import LevelZonesPanel from './components/LevelZonesPanel';
 import ExpiryLevelsPanel from './components/ExpiryLevelsPanel';
 import PaperTradesPanel from './components/PaperTradesPanel';
-import PatternEnginePage from './components/pattern_engine/PatternEnginePage';
-import OiStrategiesPage from './components/OiStrategiesPage';
-import MarketStory from './components/MarketStory';
-import RiskCalculatorPage from './components/RiskCalculatorPage';
 
 const REFRESH_INTERVAL = 12000;
 
-function CockpitPage({ allSnapshots, globalIndices, systemStatus, intelligence, alerts }) {
+function CockpitPage({ allSnapshots, globalIndices }) {
   return (
     <section className="section" style={{ marginTop: 4 }}>
       <h2 className="section-title">Market</h2>
       <MarketOverview allSnapshots={allSnapshots} globalIndices={globalIndices} />
 
-      <h2 className="section-title" style={{ marginTop: 16 }}>Scanner Status</h2>
-      <ScannersPanel systemStatus={systemStatus} />
-
-      <div className="grid grid-2" style={{ marginTop: 16 }}>
-        <div className="card">
-          <div className="card-title" style={{ marginBottom: 8 }}>AI Bias</div>
-          <div className="stat-value" style={{ fontSize: '1.2rem' }}>
-            {(intelligence?.insight?.market_bias || 'unknown').toUpperCase()}
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-            Confidence: {intelligence?.insight?.confidence ?? 0}%
-          </div>
-          {intelligence?.fii_dii && (
-            <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
-              Net Institutional: {(intelligence.fii_dii.net_institutional || 0) >= 0 ? '+' : ''}
-              {(intelligence.fii_dii.net_institutional || 0).toFixed(0)} Cr
-            </div>
-          )}
-        </div>
-
-        <div className="card">
-          <div className="card-title" style={{ marginBottom: 8 }}>Recent Alerts</div>
-          <AlertsPanel alerts={alerts} compact />
-        </div>
-      </div>
+      <h2 className="section-title" style={{ marginTop: 16 }}>Events &amp; News</h2>
+      <MarketEventsPanel />
     </section>
   );
 }
@@ -142,8 +112,6 @@ function App() {
   const [allSnapshots, setAllSnapshots] = useState({});
   const [globalIndices, setGlobalIndices] = useState([]);
   const [systemStatus, setSystemStatus] = useState({ status: 'stopped', scanners: {} });
-  const [intelligence, setIntelligence] = useState(null);
-  const [alerts, setAlerts] = useState([]);
   const [brokerStatus, setBrokerStatus] = useState(null);
   const [error, setError] = useState('');
   const [lastUpdated, setLastUpdated] = useState(null);
@@ -161,7 +129,7 @@ function App() {
 
       const tasks = [fetchSystemStatus()];
       if (isCockpit) {
-        tasks.push(fetchAllSnapshots(), fetchGlobalIndices(), fetchIntelligence(), fetchAlerts(20));
+        tasks.push(fetchAllSnapshots(), fetchGlobalIndices());
       }
       if (wantsBroker || isCockpit) {
         tasks.push(fetchBrokerStatus());
@@ -178,13 +146,9 @@ function App() {
       if (isCockpit) {
         const snapRes = results[idx++];
         const giRes = results[idx++];
-        const intelRes = results[idx++];
-        const alertsRes = results[idx++];
 
         if (snapRes?.status === 'fulfilled') setAllSnapshots(snapRes.value.data || {});
         if (giRes?.status === 'fulfilled') setGlobalIndices(giRes.value.data || []);
-        if (intelRes?.status === 'fulfilled') setIntelligence(intelRes.value.data || null);
-        if (alertsRes?.status === 'fulfilled') setAlerts(alertsRes.value.data || []);
       }
 
       if (wantsBroker || isCockpit) {
@@ -256,18 +220,6 @@ function App() {
             <NavLink to="/atm" className={({ isActive }) => `tab-btn ${isActive ? 'active' : ''}`}>
               ATM Straddle
             </NavLink>
-            <NavLink to="/oi-strategies" className={({ isActive }) => `tab-btn ${isActive ? 'active' : ''}`}>
-              OI Strategies
-            </NavLink>
-            <NavLink to="/patterns" className={({ isActive }) => `tab-btn ${isActive ? 'active' : ''}`}>
-              Patterns
-            </NavLink>
-            <NavLink to="/market-story" className={({ isActive }) => `tab-btn ${isActive ? 'active' : ''}`}>
-              Market Story
-            </NavLink>
-            <NavLink to="/calculator" className={({ isActive }) => `tab-btn ${isActive ? 'active' : ''}`}>
-              Calculator
-            </NavLink>
             <NavLink to="/settings/accounts" className={({ isActive }) => `tab-btn ${isActive || location.pathname.startsWith('/settings') ? 'active' : ''}`}>
               Settings
             </NavLink>
@@ -322,19 +274,12 @@ function App() {
             <CockpitPage
               allSnapshots={allSnapshots}
               globalIndices={globalIndices}
-              systemStatus={systemStatus}
-              intelligence={intelligence}
-              alerts={alerts}
             />
           )}
         />
         <Route path="/positions" element={<PositionsPage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/atm" element={<ATMStrategyPage />} />
-        <Route path="/oi-strategies" element={<OiStrategiesPage />} />
-        <Route path="/patterns" element={<PatternEnginePage />} />
-        <Route path="/market-story" element={<MarketStory />} />
-        <Route path="/calculator" element={<RiskCalculatorPage />} />
         <Route path="/settings/*" element={<SettingsPage brokerStatus={brokerStatus} />} />
         <Route path="*" element={<Navigate to="/cockpit" replace />} />
       </Routes>
