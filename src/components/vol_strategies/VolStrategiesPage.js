@@ -28,6 +28,11 @@ function MarketContext({ market }) {
   const term = market.next_atm_iv != null ? (market.atm_iv - market.next_atm_iv) * 100 : null;
   return (
     <div className="card">
+      {market.data_source === 'saved' && (
+        <div className="vs-note warn" style={{ marginTop: 0, marginBottom: 10 }}>
+          <b>Last saved prices ({new Date(market.data_as_of).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}).</b> {market.data_notice}
+        </div>
+      )}
       <div className="vs-tiles">
         <div className="vs-tile"><div className="lbl">{market.symbol} spot</div><div className="val">{num(market.spot, 1)}</div><div className="hint">ATM strike {num(market.atm_strike)}</div></div>
         <div className="vs-tile"><div className="lbl">Expiry</div><div className="val">{market.expiry}</div><div className="hint">{num(market.days_to_expiry, 1)} days left · next {market.next_expiry || '—'}</div></div>
@@ -201,7 +206,7 @@ export default function VolStrategiesPage() {
   };
 
   const account = accounts.find((a) => String(a.id) === String(accountId));
-  const canPlace = preview && (mode === 'simulate' || accountId);
+  const canPlace = preview && preview.data_source !== 'saved' && (mode === 'simulate' || accountId);
 
   const place = async () => {
     setPlacing(true); setPlaceError('');

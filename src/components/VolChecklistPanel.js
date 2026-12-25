@@ -47,7 +47,13 @@ function EventList({ label, items }) {
 
 function IndexCard({ d, capital, riskPct }) {
   if (d.error) {
-    return <div className="card"><b>{d.symbol}</b><div className="vs-note danger">{d.error}</div></div>;
+    return (
+      <div className="card">
+        <b>{d.symbol}</b>
+        <div className="vs-note warn">{d.error}</div>
+        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>The checklist refreshes automatically every 3 minutes.</div>
+      </div>
+    );
   }
   const dec = d.decision;
   const ds = DECISION_STYLE[dec.action];
@@ -65,6 +71,11 @@ function IndexCard({ d, capital, riskPct }) {
           <div style={{ fontWeight: 800, fontSize: 13, padding: '3px 10px', borderRadius: 6, color: ds.color, background: ds.bg }}>{dec.label}</div>
         </div>
       </div>
+      {d.data_source === 'saved' && (
+        <div className="vs-note warn">
+          <b>Last saved prices ({new Date(d.data_as_of).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}).</b> {d.data_notice}
+        </div>
+      )}
       {dec.reasons?.length > 0 && (
         <ul className="vs-list" style={{ marginTop: 6 }}>{dec.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
       )}
