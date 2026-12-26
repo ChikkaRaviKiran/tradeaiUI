@@ -107,6 +107,7 @@ export const resetKillSwitch = (payload) => api.post('/api/risk/kill-switch/rese
 
 // Positions / history parity APIs
 export const fetchPositions = () => api.get('/api/positions');
+export const positionsStreamUrl = () => `${API_BASE}/api/positions/stream`;
 export const exitPositions = (payload) => api.post('/api/positions/exit', payload);
 export const rearmPositions = () => api.post('/api/positions/rearm');
 export const fetchTradeHistory = (params = {}) => api.get('/api/trade-history', { params });

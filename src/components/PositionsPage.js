@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { exitPositions, fetchPositions, rearmPositions } from '../api';
+import { exitPositions, fetchPositions, positionsStreamUrl, rearmPositions } from '../api';
 
 const REFRESH_INTERVAL = 10000;
 
@@ -35,8 +35,32 @@ export default function PositionsPage() {
 
   useEffect(() => {
     load();
-    const id = setInterval(load, REFRESH_INTERVAL);
-    return () => clearInterval(id);
+    // Live stream re-prices open positions every second. Polling stays on
+    // as a fallback whenever the stream is not delivering.
+    let lastStreamAt = 0;
+    let source = null;
+    if (typeof window !== 'undefined' && window.EventSource) {
+      source = new EventSource(positionsStreamUrl());
+      source.onmessage = (ev) => {
+        try {
+          const payload = JSON.parse(ev.data);
+          if (payload?.status === 'ok') {
+            lastStreamAt = Date.now();
+            setData(payload);
+            setLoading(false);
+          }
+        } catch {
+          // ignore malformed frame
+        }
+      };
+    }
+    const id = setInterval(() => {
+      if (Date.now() - lastStreamAt > REFRESH_INTERVAL) load();
+    }, REFRESH_INTERVAL);
+    return () => {
+      clearInterval(id);
+      if (source) source.close();
+    };
   }, [load]);
 
   const positions = (data?.positions || []).filter((p) => {
@@ -49,6 +73,11 @@ export default function PositionsPage() {
   const openPositions = positions.filter((p) => p.net_qty !== 0);
   const accountNames = [...new Set((data?.positions || []).map((p) => p.account_name))];
   const day = data?.broker_day_pnl || { realised: 0, unrealised: 0, total: 0 };
+  const feed = data?.live;
+  const feedLive = !!feed?.live;
+  const feedLabel = feedLive
+    ? `Live prices${feed.repriced ? ` · ${feed.repriced} open leg(s) re-priced every second` : ''}`
+    : 'Broker prices (live feed unavailable)';
 
   const toggleSelect = (id) => setSelected((s) => ({ ...s, [id]: !s[id] }));
 
@@ -102,6 +131,11 @@ export default function PositionsPage() {
           <div><div className="card-title">Realised</div><div className="stat-value" style={{ fontSize: '1.1rem' }}>{fmtPnl(day.realised)}</div></div>
           <div><div className="card-title">Unrealised</div><div className="stat-value" style={{ fontSize: '1.1rem' }}>{fmtPnl(day.unrealised)}</div></div>
           <div><div className="card-title">Open</div><div className="stat-value" style={{ fontSize: '1.1rem' }}>{openPositions.length}</div></div>
+          {feed && (
+            <div style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: '0.8rem', color: feedLive ? 'var(--accent-green)' : 'var(--text-muted)' }} title={feed.error || ''}>
+              ● {feedLabel}
+            </div>
+          )}
         </div>
       </div>
 
