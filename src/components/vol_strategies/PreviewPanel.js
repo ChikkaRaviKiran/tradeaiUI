@@ -69,6 +69,13 @@ export function RiskSummary({ metrics, compact = false }) {
       <Tile label="Est. charges" value={inr(m.charges_round_trip)} hint={`Entry ${inr(m.charges_entry)} · round trip incl. STT, GST`} />
       {!compact && <Tile label="Breakeven(s)" value={(m.breakevens || []).map((b) => num(b)).join(' / ') || '—'} hint="Index level at expiry" />}
       {!compact && <Tile label="Probability of profit" value={m.probability_of_profit != null ? pct(m.probability_of_profit, 0) : '—'} hint="From implied volatility" />}
+      {!compact && m.expected_pnl_after_charges != null && (
+        <Tile label="Expected P&L (the edge)" value={signedInr(m.expected_pnl_after_charges)}
+          tone={m.expected_pnl_after_charges > 0 ? 'good' : 'bad'}
+          hint={m.expected_pnl_rv != null
+            ? `Avg. result after charges if the index moves like the last 20 days (${pct(m.realized_vol)}). At implied vol: ${signedInr(m.expected_pnl_iv)}`
+            : 'After charges, at implied volatility (realized vol unavailable)'} />
+      )}
       {!compact && <Tile label="Reward : Risk" value={m.reward_to_risk != null ? `${m.reward_to_risk} : 1` : '—'} />}
       <Tile label="Margin (approx.)" value={m.margin_required != null ? inr(m.margin_required) : '—'} hint={m.margin_source || 'Broker margin unavailable'} />
     </div>
